@@ -1,0 +1,8 @@
+name = "v2ray-configs"
+main = "src/index.js"
+compatibility_date = "2024-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "v2ray-configs-db"
+database_id = "4be9d710-e3ff-4414-ae0d-a860e826c45a"

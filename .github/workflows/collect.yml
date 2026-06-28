@@ -1,0 +1,39 @@
+name: Collect Configs
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'   # every 6 hours
+  workflow_dispatch:         # manual runs
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    env:
+      API_ID: ${{ secrets.API_ID }}
+      API_HASH: ${{ secrets.API_HASH }}
+      SESSION_STRING: ${{ secrets.SESSION_STRING }}
+      CF_WORKER_URL: ${{ secrets.CF_WORKER_URL }}
+      API_SECRET: ${{ secrets.API_SECRET }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Cache pip packages
+        uses: actions/cache@v3
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-pyrogram-2.0.106
+
+      - name: Install dependencies
+        run: pip install pyrogram==2.0.106 tgcrypto requests
+
+      - name: Run collector
+        run: python collector/collect.py
