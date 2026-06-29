@@ -46,9 +46,12 @@ def decode_b64(s: str) -> str:
 
 
 def extract_configs(text: str) -> list:
-    """Pull all config URIs out of a message (handles wrapped lines)."""
+    """Pull all config URIs out of a message (handles wrapped lines and code blocks)."""
     if not text:
         return []
+    # Strip markdown code block markers (```undefined, ```vless, ``` etc.)
+    text = re.sub(r"```[a-zA-Z]*", " ", text)
+    text = re.sub(r"```", " ", text)
     # Collapse whitespace so a config wrapped across lines becomes one token
     flat = re.sub(r"\s+", " ", text)
     found = []
