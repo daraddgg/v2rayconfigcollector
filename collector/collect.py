@@ -23,8 +23,8 @@ import sys
 import requests
 from pyrogram import Client
 
-CHANNEL = "@TheFreeConfigs"
-MESSAGE_LIMIT = 200
+CHANNELS = ["@TheFreeConfigs", "@v2rayNG_Matsuri", "@freev2rayssr", "@v2ray_configs", "@PrivateVPNs"]
+MESSAGE_LIMIT = 100  # per channel
 TCP_TIMEOUT = 3        # seconds, exact
 TCP_CONCURRENCY = 50   # max simultaneous TCP connections
 
@@ -192,16 +192,23 @@ def build_record(config: str) -> dict:
 
 
 async def scrape_configs(client: Client) -> list:
-    """Return deduplicated list of raw config strings from the channel."""
+    """Return deduplicated list of raw config strings from multiple channels."""
     raw_configs = []
     seen = set()
-    async for msg in client.get_chat_history(CHANNEL, limit=MESSAGE_LIMIT):
-        text = msg.text or msg.caption or ""
-        for cfg in extract_configs(text):
-            key = cfg.strip()
-            if key and key not in seen:
-                seen.add(key)
-                raw_configs.append(key)
+    for channel in CHANNELS:
+        try:
+            count = 0
+            async for msg in client.get_chat_history(channel, limit=MESSAGE_LIMIT):
+                text = msg.text or msg.caption or ""
+                for cfg in extract_configs(text):
+                    key = cfg.strip()
+                    if key and key not in seen:
+                        seen.add(key)
+                        raw_configs.append(key)
+                        count += 1
+            print(f"      {channel}: {count} config(s) found")
+        except Exception as e:
+            print(f"      {channel}: skipped ({e})")
     return raw_configs
 
 
@@ -224,7 +231,7 @@ async def main() -> None:
         in_memory=True,
     )
 
-    print(f"[1/4] Scraping {CHANNEL} (last {MESSAGE_LIMIT} messages)...")
+    print(f"[1/4] Scraping {len(CHANNELS)} channels ({MESSAGE_LIMIT} msgs each)...")
     async with app:
         raw_configs = await scrape_configs(app)
     print(f"      Found {len(raw_configs)} unique config(s).")
